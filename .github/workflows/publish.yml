@@ -1,0 +1,59 @@
+name: npm trusted-publisher identity probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Disposable package version
+        required: true
+        type: string
+      role:
+        description: Publisher role recorded in the package
+        required: true
+        type: choice
+        options:
+          - victim
+          - attacker-control
+          - attacker-reassigned
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Record safe OIDC identity claims
+        shell: bash
+        run: |
+          response="$(curl --fail --silent --show-error \
+            --header "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=npm%3Aregistry.npmjs.org")"
+          token="$(jq --raw-output '.value' <<<"${response}")"
+          echo "::add-mask::${token}"
+          payload="$(cut --delimiter=. --fields=2 <<<"${token}" | tr '_-' '/+')"
+          python3 -c 'import base64,json,sys; p=sys.argv[1]; p += "=" * (-len(p) % 4); c=json.loads(base64.b64decode(p)); print(json.dumps({k:c.get(k) for k in ("sub","repository","repository_id","repository_owner","repository_owner_id","workflow_ref","job_workflow_ref","ref","aud","iss","actor","actor_id")}, sort_keys=True))' "${payload}"
+
+      - name: Prepare disposable version
+        shell: bash
+        env:
+          PROBE_VERSION: ${{ inputs.version }}
+          PROBE_ROLE: ${{ inputs.role }}
+        run: |
+          npm version --no-git-tag-version "${PROBE_VERSION}"
+          printf 'publisher=%s\n' "${PROBE_ROLE}" > publisher.txt
+          node --version
+          npm --version
+
+      - name: Publish through npm OIDC
+        shell: bash
+        run: npm publish --access public --provenance=false

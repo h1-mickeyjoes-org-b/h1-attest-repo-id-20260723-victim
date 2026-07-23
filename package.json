@@ -1,0 +1,15 @@
+{
+  "name": "h1-mickeyjoes-oidc-id-20260723",
+  "version": "0.0.1",
+  "description": "Disposable npm trusted-publisher identity lifecycle probe",
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "publisher.txt"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/h1-mickeyjoes-org-b/h1-attest-repo-id-20260723.git"
+  },
+  "license": "MIT"
+}
