@@ -28,24 +28,6 @@ on:
         description: Existing staged-package UUID for approval control
         required: false
         type: string
-  workflow_call:
-    inputs:
-      version:
-        description: Disposable package version
-        required: true
-        type: string
-      role:
-        description: Publisher role recorded in the package
-        required: true
-        type: string
-      operation:
-        description: Registry operation under test
-        required: true
-        type: string
-      stage_id:
-        description: Existing staged-package UUID for approval control
-        required: false
-        type: string
 
 permissions:
   contents: read
