@@ -23,6 +23,11 @@ on:
         options:
           - publish
           - stage
+          - approve
+      stage_id:
+        description: Existing staged-package UUID for approval control
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -71,3 +76,10 @@ jobs:
         if: inputs.operation == 'stage'
         shell: bash
         run: npm stage publish --access public --provenance=false
+
+      - name: Attempt stage approval through OIDC
+        if: inputs.operation == 'approve'
+        shell: bash
+        env:
+          PROBE_STAGE_ID: ${{ inputs.stage_id }}
+        run: .github/scripts/oidc-stage-approve-control.sh
