@@ -1,5 +1,5 @@
 {
-  "name": "h1-mickeyjoes-oidc-id-20260723",
+  "name": "@mickeyjoes/oidc-lifecycle-probe-8f3a7c",
   "version": "0.0.1",
   "description": "Disposable npm trusted-publisher identity lifecycle probe",
   "main": "index.js",
