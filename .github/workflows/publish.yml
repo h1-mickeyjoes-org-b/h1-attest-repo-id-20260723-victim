@@ -15,6 +15,14 @@ on:
           - victim
           - attacker-control
           - attacker-reassigned
+      operation:
+        description: Registry operation under test
+        required: true
+        type: choice
+        default: publish
+        options:
+          - publish
+          - stage
 
 permissions:
   contents: read
@@ -55,5 +63,11 @@ jobs:
           npm --version
 
       - name: Publish through npm OIDC
+        if: inputs.operation == 'publish'
         shell: bash
         run: npm publish --access public --provenance=false
+
+      - name: Stage through npm OIDC
+        if: inputs.operation == 'stage'
+        shell: bash
+        run: npm stage publish --access public --provenance=false
